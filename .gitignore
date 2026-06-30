@@ -5,9 +5,27 @@ node_modules/
 dist/
 build/
 
+# Terraform
+**/.terraform/
+*.tfstate
+*.tfstate.*
+*.tfplan
+crash.log
+crash.*.log
+override.tf
+override.tf.json
+*_override.tf
+*_override.tf.json
+terraform.tfvars
+terraform.tfvars.json
+*.auto.tfvars
+*.auto.tfvars.json
+*.lock.hcl
+
 # Environment — never commit secrets
 .env
 .env.local
+.azure/
 
 # Claude Code session artifacts
 .claude/

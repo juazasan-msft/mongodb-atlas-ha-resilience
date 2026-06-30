@@ -1,0 +1,16 @@
+name: atlas-ha-demo-aks
+metadata:
+  template: atlas-ha-demo-aks@0.0.1
+infra:
+  provider: terraform
+  path: infra
+hooks:
+  preprovision:
+    shell: sh
+    run: ./scripts/azd-preprovision.sh
+  predeploy:
+    shell: sh
+    run: ./scripts/azd-build-push.sh
+  postdeploy:
+    shell: sh
+    run: ./scripts/azd-k8s-deploy.sh

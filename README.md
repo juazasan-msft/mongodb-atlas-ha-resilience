@@ -110,6 +110,44 @@ docker build -f docker/Dockerfile.web -t atlas-ha-demo-web .
 
 ---
 
+## Deploying to AKS with azd
+
+This repository includes a Terraform-based `azd` deployment path for AKS:
+
+- AKS Standard cluster using Azure CNI Overlay with Cilium.
+- Two Intel `Standard_D8ds_v5` AKS nodes by default, distributed across configurable availability zones `1` and `3`.
+- VNet with an AKS subnet using NAT Gateway for Internet egress.
+- Dedicated private endpoint subnet with NSG and private endpoint network policies enabled.
+- Premium Azure Container Registry with a private endpoint and public access restricted to your local public IP for image pushes.
+- AKS API server access restricted to your local public IP.
+- One API pod and one web pod in the `atlas-demo` namespace.
+- Optional three-replica MongoDB StatefulSet in a separate `mongodb` namespace when `MONGODB_URI` is not provided.
+- Public HTTP exposure through a Kubernetes `LoadBalancer` service on port 80.
+
+```bash
+azd auth login
+azd env new atlas-ha-demo-aks
+azd env set AZURE_SUBSCRIPTION_ID '<subscription-id>'
+azd env set AZURE_LOCATION eastus
+
+# Optional: override AKS availability zones.
+azd env set TF_VAR_availability_zones '["1","3"]'
+
+# Optional: use a real MongoDB/Atlas connection string.
+# If omitted, azd deploys the in-cluster 3-replica MongoDB test StatefulSet.
+azd env set MONGODB_URI '<mongodb-connection-string>'
+
+azd up
+```
+
+The pre-provision hook detects your local public IP and sets `LOCAL_PUBLIC_IP`, which is used by the ACR firewall and AKS API server authorized IP ranges. If your public IP changes, rerun `azd provision` before pushing new images or accessing the cluster.
+
+During `azd deploy`, the pre-deploy hook authenticates to ACR with `az acr login`, builds both container images locally, pushes them to the private registry, and records the image tag for the Kubernetes rollout.
+
+Optional API settings can also be supplied with `azd env set`, for example `ATLAS_PUBLIC_KEY`, `ATLAS_PRIVATE_KEY`, `ATLAS_PROJECT_ID`, `ATLAS_CLUSTER_NAME`, `ENABLE_ATLAS_CONTROL_PLANE`, and `ENABLE_DESTRUCTIVE_ACTIONS`. These values are kept in the local azd environment file under `.azure/`, which is ignored by git.
+
+---
+
 ## Connecting to Atlas
 
 1. Create a cluster on [cloud.mongodb.com](https://cloud.mongodb.com) (M10+ for multi-region).
