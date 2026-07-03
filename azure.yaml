@@ -1,0 +1,22 @@
+name: atlas-ha-demo-aca
+metadata:
+  template: atlas-ha-demo-aca@0.0.1
+infra:
+  provider: terraform
+  path: infra
+services:
+  api:
+    project: .
+    host: containerapp
+    image: atlas-ha-demo-api
+    docker:
+      path: docker/Dockerfile.api
+      context: .
+  web:
+    project: .
+    host: containerapp
+    image: atlas-ha-demo-web
+    docker:
+      path: docker/Dockerfile.web
+      context: .
+

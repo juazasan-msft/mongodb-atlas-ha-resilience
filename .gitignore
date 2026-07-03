@@ -5,6 +5,19 @@ node_modules/
 dist/
 build/
 
+# Terraform
+.terraform/
+*.tfstate
+*.tfstate.*
+crash.log
+crash.*.log
+override.tf
+override.tf.json
+*_override.tf
+*_override.tf.json
+tfplan
+*.tfplan
+
 # Environment — never commit secrets
 .env
 .env.local
